@@ -48,6 +48,10 @@ export const IconMode = ({ mode, size }: { mode: 'focus' | 'relax' | 'sleep'; si
 export const IconTimer = (p: P) => (
   <I {...p}><circle cx="12" cy="13.5" r="7.5" /><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5" /></I>
 );
+/** Orbe flottante : un écran, et une petite fenêtre pleine dans son coin. */
+export const IconPip = (p: P) => (
+  <I {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="11.5" width="6.5" height="5" rx="1" fill="currentColor" /></I>
+);
 export const IconSliders = (p: P) => (
   <I {...p}><path d="M5 4v16M12 4v16M19 4v16" /><circle cx="5" cy="15" r="2" fill="var(--pr-bg, #000)" /><circle cx="12" cy="8" r="2" fill="var(--pr-bg, #000)" /><circle cx="19" cy="13" r="2" fill="var(--pr-bg, #000)" /></I>
 );

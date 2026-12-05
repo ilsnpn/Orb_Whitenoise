@@ -12,6 +12,9 @@ Projet open source : <https://github.com/ilsnpn/Orb_Whitenoise>
 - **Écoute** : trois ambiances (Concentration, Détente, Apaisement), un pad pour ajuster le son,
   une session Pomodoro, un mode « Suivre la journée » qui module le son selon l’heure.
 - **Version maniaque** : tout se règle à la main (tempo, registre, dynamisme, brillance, couches).
+- **Orbe flottante** : l’orbe passe dans une petite fenêtre toujours au premier plan (lecture / pause,
+  ambiances, compteur Pomodoro ; Espace et 1 · 2 · 3 au clavier). Chrome / Edge sur ordinateur
+  (API Document Picture-in-Picture) ; ailleurs, le bouton n’apparaît pas.
 - Installable sur téléphone (PWA), 100 % client, aucun serveur nécessaire.
 
 ## Lancer

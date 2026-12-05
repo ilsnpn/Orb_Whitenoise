@@ -3,7 +3,7 @@
 // Minuteur Pomodoro de la v2 : travail puis pause, en boucle. Deux rythmes au choix
 // (25/5 classique, 50/10 pour les longues plages). Le rythme choisi est retenu dans
 // le navigateur ; la session, elle, vit le temps de l'onglet.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const RHYTHMS = {
   short: { work: 25, rest: 5 },
@@ -34,20 +34,31 @@ export function usePomodoro(onPhase?: (next: PomoPhase) => void) {
   const r = RHYTHMS[rhythm];
   const minutes = (ph: PomoPhase) => (ph === 'break' ? r.rest : r.work);
 
+  // dernier état connu, lu par `tick` (fonction stable, appelable depuis une autre fenêtre)
+  const live = useRef({ run, rhythm });
+  live.current = { run, rhythm };
+
+  /** Avance l'horloge et bascule de phase si l'échéance est passée. Plusieurs horloges
+   *  peuvent l'appeler (cet onglet, la fenêtre flottante) : la bascule n'a lieu qu'une fois. */
+  const tick = useCallback(() => {
+    const n = Date.now();
+    setNow(n);
+    const cur = live.current.run;
+    if (!cur || n < cur.endsAt) return;
+    const next: PomoPhase = cur.phase === 'work' ? 'break' : 'work';
+    const rr = RHYTHMS[live.current.rhythm];
+    const nr: Run = { phase: next, endsAt: endAt(n, next === 'break' ? rr.rest : rr.work), cycle: next === 'work' ? cur.cycle + 1 : cur.cycle };
+    live.current.run = nr;
+    setRun(nr);
+    cb.current?.(next);
+  }, []);
+
+  const running = !!run;
   useEffect(() => {
-    if (!run) return;
-    const t = setInterval(() => {
-      const n = Date.now();
-      setNow(n);
-      if (n >= run.endsAt) {
-        const next: PomoPhase = run.phase === 'work' ? 'break' : 'work';
-        setRun({ phase: next, endsAt: endAt(n, minutes(next)), cycle: next === 'work' ? run.cycle + 1 : run.cycle });
-        cb.current?.(next);
-      }
-    }, 500);
+    if (!running) return;
+    const t = setInterval(tick, 500);
     return () => clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, rhythm]);
+  }, [running, tick]);
 
   const total = minutes(run?.phase ?? 'work') * 60_000;
   const left = run ? Math.max(0, run.endsAt - now) : 0;
@@ -67,6 +78,7 @@ export function usePomodoro(onPhase?: (next: PomoPhase) => void) {
     },
     start,
     stop: () => setRun(null),
+    tick,
   };
 }
 export type Pomodoro = ReturnType<typeof usePomodoro>;

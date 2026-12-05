@@ -129,7 +129,10 @@ export function Orb(props: OrbProps) {
 
   useEffect(() => {
     const canvas = ref.current!;
-    const dpr = Math.min(3, devicePixelRatio || 1);
+    // la fenêtre qui affiche le canevas (la page, ou la fenêtre flottante) : c'est son
+    // horloge d'images qu'il faut suivre, celle de l'onglet s'arrête quand il est caché
+    const view = canvas.ownerDocument.defaultView ?? window;
+    const dpr = Math.min(3, view.devicePixelRatio || 1);
     canvas.width = canvas.height = Math.round(props.px * dpr);
     const ctx = canvas.getContext('2d')!;
     const scale = (props.px / BASE) * dpr;
@@ -178,10 +181,12 @@ export function Orb(props: OrbProps) {
       } else {
         paint(ctx, frameOf(s.shown, phase), s.ink);
       }
-      raf = requestAnimationFrame(loop);
+      raf = view.requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    raf = view.requestAnimationFrame(loop);
+    return () => {
+      try { view.cancelAnimationFrame(raf); } catch { /* fenêtre déjà fermée */ }
+    };
   }, [props.px]);
 
   return <canvas ref={ref} style={{ width: props.px, height: props.px, display: 'block', margin: '0 auto' }} />;

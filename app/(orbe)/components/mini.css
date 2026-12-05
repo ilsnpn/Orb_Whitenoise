@@ -1,0 +1,35 @@
+/* Fenêtre flottante (Picture-in-Picture) : l'orbe remplit la fenêtre, une barre basse fine.
+   Mêmes jetons que le reste : noir pur, blanc pur. */
+
+.pr.pr-mini-body { margin: 0; min-height: 0; height: 100vh; overflow: hidden; user-select: none; }
+.pr-mini { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.pr-mini-orb { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+/* le canevas, plus grand que la place (bords transparents), centré sur les deux axes */
+.pr-mini-orb > .pr-l-stage {
+  position: absolute; left: 50%; top: 50%; margin: 0 !important; transform: translate(-50%, -50%);
+}
+
+.pr-mini-bar {
+  flex: none; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 12px; border-top: 1px solid var(--pr-rule);
+}
+.pr-mini-modes { display: flex; gap: 6px; }
+/* ambiance : contour au repos, inversée quand elle est choisie */
+.pr-mini-modes button {
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--pr-line); border-radius: 50%;
+  background: var(--pr-bg); color: var(--pr-ink); cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.pr-mini-modes button[aria-pressed='true'] { background: var(--pr-ink); color: var(--pr-bg); }
+.pr-mini-modes button:focus-visible { outline: 2px solid var(--pr-ink); outline-offset: 2px; }
+
+.pr-mini-info {
+  margin: 0; display: flex; align-items: baseline; gap: 8px;
+  font-size: 13px; white-space: nowrap; overflow: hidden;
+}
+.pr-mini-info b { font-size: 18px; font-weight: 300; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-mini-modes button { transition: none; }
+}

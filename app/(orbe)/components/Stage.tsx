@@ -2,14 +2,20 @@
 
 // L'orbe centrale (clic = lecture / pause, sans bouton : en pause elle est à 50 % d'opacité, en lecture pleinement blanche ; anneau du Pomodoro autour) et la ligne
 // Pomodoro du panneau (interrupteur + compteur). Partagées par l'écoute et la version maniaque.
+// Si le navigateur le permet, un bouton « Orbe flottante » envoie l'orbe dans une petite fenêtre
+// toujours au premier plan ; sa place reste alors marquée ici, avec de quoi la ramener.
 import { useSound } from '@/lib/prelude/soundscape-context';
+import { usePip } from '@/lib/prelude/use-pip';
 import { fmtLeft, RHYTHMS, type Pomodoro, type Rhythm } from '@/lib/prelude/use-pomodoro';
-import { GlyphPause, GlyphPlay, IconTimer } from './icons';
+import { GlyphPause, GlyphPlay, IconPip, IconTimer } from './icons';
 import { SoundOrb } from './SoundOrb';
 import './listen.css';
 
-export function Stage({ px, pomodoro: p }: { px: number; pomodoro: Pomodoro }) {
+/** `floating` : l'orbe rendue dans la fenêtre flottante elle-même (ni bouton, ni place vide). */
+export function Stage({ px, pomodoro: p, floating = false }: { px: number; pomodoro: Pomodoro; floating?: boolean }) {
   const s = useSound();
+  const pip = usePip();
+  if (!floating && pip?.win) return <AwayStage px={px} onReturn={pip.close} />;
   // l'anneau suit le bord visible de l'orbe (ses points couvrent environ 80 % du canevas)
   const R = px * 0.42, C = 2 * Math.PI * R;
   return (
@@ -32,6 +38,26 @@ export function Stage({ px, pomodoro: p }: { px: number; pomodoro: Pomodoro }) {
           </svg>
         ) : null}
       </button>
+      {!floating && pip?.supported ? (
+        <button type="button" className="pr-pip-btn" onClick={() => void pip.open()}
+          title="Garder l’orbe dans une petite fenêtre, au-dessus de vos autres fenêtres">
+          <IconPip size={18} /> Orbe flottante
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** La place de l'orbe pendant qu'elle flotte : son contour en pointillés, et de quoi la ramener. */
+function AwayStage({ px, onReturn }: { px: number; onReturn: () => void }) {
+  const d = Math.round(px * 0.8); // même encombrement que l'orbe rognée
+  return (
+    <div className="pr-l-stage">
+      <div className="pr-pip-away" style={{ width: d, height: d }}>
+        <IconPip size={30} />
+        <p>L’orbe flotte dans sa petite fenêtre, au‑dessus des autres.</p>
+        <button type="button" className="pr-link" onClick={onReturn}>La ramener ici</button>
+      </div>
     </div>
   );
 }

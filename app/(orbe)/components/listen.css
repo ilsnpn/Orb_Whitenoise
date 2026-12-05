@@ -123,6 +123,26 @@
 .pr-l-links .pr-l-link > svg { flex: none; }
 .pr-l-links .pr-l-link:hover, .pr-l-links .pr-l-link:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; outline: none; }
 
+/* ───────── orbe flottante (Picture-in-Picture) ───────── */
+/* le bouton se cale en haut à droite de la scène (ordinateur) ou de l'orbe (colonne) */
+.pr-sp-main { position: relative; }
+.pr-screen.pr-l .pr-l-stage { position: relative; }
+.pr-pip-btn {
+  position: absolute; top: 16px; right: 16px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px 7px 12px; border: 1px solid var(--pr-line); border-radius: 999px;
+  background: var(--pr-bg); color: var(--pr-ink); font: inherit; font-size: 13px; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.pr-pip-btn:hover, .pr-pip-btn:focus-visible { background: var(--pr-ink); color: var(--pr-bg); outline: none; }
+/* la place de l'orbe pendant qu'elle flotte : son contour en pointillés */
+.pr-pip-away {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 12%; text-align: center; border: 1px dashed var(--pr-line); border-radius: 50%;
+  animation: pr-fade 0.4s ease both;
+}
+.pr-pip-away p { margin: 0; max-width: 260px; font-weight: 300; line-height: 1.5; }
+
 /* fenêtre « version maniaque » */
 .pr-l-modal {
   position: fixed; inset: 0; z-index: 20;
@@ -139,5 +159,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pr-l-switch-track, .pr-l-switch-track::after, .pr-l-orb canvas, .pr-l-orb-glyph, .pr-day-slot { transition: none; }
-  .pr-l-modal { animation: none; }
+  .pr-l-modal, .pr-pip-away { animation: none; }
+  .pr-pip-btn { transition: none; }
 }
